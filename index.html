@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie Explorer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        text-align: center;
+        padding: 20px;
+        background-color: #222;
+        color: white;
+      }
+
+      #search {
+        margin-top: 10px;
+        padding: 8px;
+        width: 80%;
+        max-width: 400px;
+        border-radius: 5px;
+        border: none;
+      }
+
+      #movie-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .movie-card {
+        background-color: white;
+        border-radius: 10px;
+        width: 200px;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s;
+      }
+
+      .movie-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .movie-card img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+      }
+
+      .movie-card .info {
+        padding: 10px;
+      }
+
+      .movie-card .info h3 {
+        margin: 0 0 5px 0;
+        font-size: 18px;
+      }
+
+      .movie-card .info p {
+        margin: 0;
+        color: #555;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Movie Explorer</h1>
+      <input type="text" id="search" placeholder="Search movies..." />
+    </header>
+
+    <main id="movie-container"></main>
+
+    <script>
+      const apiKey = "YOUR_TMDB_API_KEY"; // Replace with your TMDb API key
+      const baseUrl = "https://api.themoviedb.org/3";
+      const imageBase = "https://image.tmdb.org/t/p/w500";
+
+      const container = document.getElementById("movie-container");
+      const searchInput = document.getElementById("search");
+
+      async function fetchMovies(query = "") {
+        let url;
+        if (query) {
+          url = `${baseUrl}/search/movie?api_key=${apiKey}&query=${encodeURIComponent(
+            query
+          )}`;
+        } else {
+          url = `${baseUrl}/movie/popular?api_key=${apiKey}`;
+        }
+
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          displayMovies(data.results);
+        } catch (error) {
+          container.innerHTML =
+            "<p>Error loading movies. Please try again later.</p>";
+        }
+      }
+
+      function displayMovies(movies) {
+        container.innerHTML = "";
+        if (!movies || movies.length === 0) {
+          container.innerHTML = "<p>No movies found.</p>";
+          return;
+        }
+        movies.forEach((movie) => {
+          const card = document.createElement("div");
+          card.className = "movie-card";
+          card.innerHTML = `
+          <img src="${
+            movie.poster_path ? imageBase + movie.poster_path : ""
+          }" alt="${movie.title}">
+          <div class="info">
+            <h3>${movie.title}</h3>
+            <p>Release: ${movie.release_date || "N/A"}</p>
+          </div>
+        `;
+          container.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.trim();
+        fetchMovies(query);
+      });
+
+      // Initial load
+      fetchMovies();
+    </script>
+  </body>
+</html>
